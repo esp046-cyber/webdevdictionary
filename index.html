@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Dev Dictionary - HTTP, APIs & Auth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            outline: none;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .filter-btn.active {
+            background: #764ba2;
+            color: white;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .card-category {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .card-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-example {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            display: none;
+        }
+
+        .card.expanded .card-example {
+            display: block;
+        }
+
+        .expand-indicator {
+            color: #667eea;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.3em;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Web Dev Dictionary</h1>
+            <p class="subtitle">Your guide to HTTP, REST APIs, JSON, Webhooks & Authentication</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search terms... (e.g., GET, OAuth, webhook)">
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="HTTP">HTTP</button>
+            <button class="filter-btn" data-category="REST">REST</button>
+            <button class="filter-btn" data-category="JSON">JSON</button>
+            <button class="filter-btn" data-category="Webhooks">Webhooks</button>
+            <button class="filter-btn" data-category="Auth">Auth</button>
+        </div>
+
+        <div class="cards-container" id="cardsContainer"></div>
+        <div class="no-results" id="noResults" style="display: none;">No results found. Try a different search term.</div>
+    </div>
+
+    <script>
+        const dictionary = [
+            // HTTP
+            {
+                term: "HTTP",
+                category: "HTTP",
+                description: "HyperText Transfer Protocol is the foundation of data communication on the web. It's a request-response protocol between clients and servers.",
+                example: "GET /api/users HTTP/1.1\nHost: example.com\nUser-Agent: Mozilla/5.0"
+            },
+            {
+                term: "GET",
+                category: "HTTP",
+                description: "HTTP method used to retrieve data from a server. GET requests should only retrieve data and have no other effect.",
+                example: "GET /api/users/123\nReturns: User data for ID 123"
+            },
+            {
+                term: "POST",
+                category: "HTTP",
+                description: "HTTP method used to send data to the server to create a new resource. The data is included in the body of the request.",
+                example: "POST /api/users\nBody: {\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\"\n}"
+            },
+            {
+                term: "PUT",
+                category: "HTTP",
+                description: "HTTP method used to update or replace an existing resource completely on the server.",
+                example: "PUT /api/users/123\nBody: {\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\"\n}"
+            },
+            {
+                term: "PATCH",
+                category: "HTTP",
+                description: "HTTP method used to partially update a resource. Unlike PUT, it only modifies the specified fields.",
+                example: "PATCH /api/users/123\nBody: {\n  \"email\": \"newemail@example.com\"\n}"
+            },
+            {
+                term: "DELETE",
+                category: "HTTP",
+                description: "HTTP method used to delete a specified resource from the server.",
+                example: "DELETE /api/users/123\nDeletes user with ID 123"
+            },
+            {
+                term: "Status Codes",
+                category: "HTTP",
+                description: "Three-digit codes returned by servers indicating the result of an HTTP request. Common ranges: 2xx (success), 4xx (client error), 5xx (server error).",
+                example: "200 OK - Success\n201 Created - Resource created\n400 Bad Request - Invalid data\n401 Unauthorized - Auth required\n404 Not Found - Resource missing\n500 Internal Server Error"
+            },
+            {
+                term: "Headers",
+                category: "HTTP",
+                description: "Key-value pairs sent with HTTP requests and responses containing metadata about the message.",
+                example: "Content-Type: application/json\nAuthorization: Bearer token123\nAccept: application/json\nUser-Agent: MyApp/1.0"
+            },
+            // REST
+            {
+                term: "REST",
+                category: "REST",
+                description: "Representational State Transfer is an architectural style for designing networked applications using stateless communication and standard HTTP methods.",
+                example: "GET /api/products - List products\nPOST /api/products - Create product\nGET /api/products/1 - Get product\nPUT /api/products/1 - Update\nDELETE /api/products/1 - Delete"
+            },
+            {
+                term: "Resource",
+                category: "REST",
+                description: "Any information that can be named in a REST API. Resources are accessed via URIs and manipulated using standard HTTP methods.",
+                example: "/users - Users collection\n/users/123 - Specific user\n/users/123/posts - User's posts"
+            },
+            {
+                term: "Endpoint",
+                category: "REST",
+                description: "A specific URL in an API where a resource can be accessed. Each endpoint performs specific operations on resources.",
+                example: "https://api.example.com/v1/users\nhttps://api.example.com/v1/products/search"
+            },
+            {
+                term: "Idempotency",
+                category: "REST",
+                description: "A property where making the same request multiple times produces the same result. GET, PUT, and DELETE are idempotent; POST is not.",
+                example: "DELETE /users/123 (idempotent)\nCalling multiple times = same result\n\nPOST /users (not idempotent)\nCalling multiple times = multiple users"
+            },
+            {
+                term: "Query Parameters",
+                category: "REST",
+                description: "Values appended to a URL after '?' to filter, sort, or modify API responses.",
+                example: "GET /api/products?category=electronics&sort=price&limit=10"
+            },
+            {
+                term: "Pagination",
+                category: "REST",
+                description: "Technique to split large datasets into smaller chunks (pages) for better performance and usability.",
+                example: "GET /api/users?page=2&limit=20\n\nResponse:\n{\n  \"data\": [...],\n  \"page\": 2,\n  \"total_pages\": 5\n}"
+            },
+            // JSON
+            {
+                term: "JSON",
+                category: "JSON",
+                description: "JavaScript Object Notation is a lightweight data interchange format that's easy for humans to read and machines to parse.",
+                example: "{\n  \"name\": \"John\",\n  \"age\": 30,\n  \"active\": true,\n  \"skills\": [\"JS\", \"Python\"],\n  \"address\": {\n    \"city\": \"NYC\"\n  }\n}"
+            },
+            {
+                term: "JSON Parsing",
+                category: "JSON",
+                description: "Converting JSON text into a programming language object for manipulation.",
+                example: "// JavaScript\nconst json = '{\"name\":\"John\"}';\nconst obj = JSON.parse(json);\nconsole.log(obj.name); // John"
+            },
+            {
+                term: "JSON Stringify",
+                category: "JSON",
+                description: "Converting a programming language object into JSON text for transmission or storage.",
+                example: "// JavaScript\nconst obj = {name: \"John\", age: 30};\nconst json = JSON.stringify(obj);\n// '{\"name\":\"John\",\"age\":30}'"
+            },
+            {
+                term: "JSON Schema",
+                category: "JSON",
+                description: "A vocabulary that allows you to annotate and validate JSON documents, defining the structure and constraints.",
+                example: "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": {\"type\": \"string\"},\n    \"age\": {\"type\": \"number\"}\n  },\n  \"required\": [\"name\"]\n}"
+            },
+            // Webhooks
+            {
+                term: "Webhook",
+                category: "Webhooks",
+                description: "An HTTP callback that occurs when something happens; a way for an app to provide real-time information to other applications.",
+                example: "// Stripe webhook for payment\nPOST https://yoursite.com/webhook\n{\n  \"event\": \"payment.success\",\n  \"amount\": 99.99,\n  \"customer_id\": \"cus_123\"\n}"
+            },
+            {
+                term: "Webhook Security",
+                category: "Webhooks",
+                description: "Methods to verify that webhook requests are legitimate, typically using signatures or secret tokens.",
+                example: "// Verify signature\nconst signature = request.headers['x-webhook-signature'];\nconst computed = crypto\n  .createHmac('sha256', secret)\n  .update(request.body)\n  .digest('hex');\nif (signature === computed) { /* valid */ }"
+            },
+            {
+                term: "Webhook Payload",
+                category: "Webhooks",
+                description: "The data sent by the webhook, usually in JSON format, containing information about the event that triggered it.",
+                example: "{\n  \"event_type\": \"order.created\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"data\": {\n    \"order_id\": \"ORD-12345\",\n    \"total\": 150.00\n  }\n}"
+            },
+            {
+                term: "Retry Logic",
+                category: "Webhooks",
+                description: "Mechanism where the webhook sender attempts to deliver the webhook multiple times if the initial attempt fails.",
+                example: "Attempt 1: Immediate\nAttempt 2: After 1 minute\nAttempt 3: After 5 minutes\nAttempt 4: After 30 minutes\nAttempt 5: After 2 hours"
+            },
+            // Auth
+            {
+                term: "Authentication",
+                category: "Auth",
+                description: "The process of verifying the identity of a user or system. Confirms 'who you are'.",
+                example: "POST /api/login\nBody: {\n  \"username\": \"john\",\n  \"password\": \"secret123\"\n}\nResponse: { \"token\": \"eyJ...\" }"
+            },
+            {
+                term: "Authorization",
+                category: "Auth",
+                description: "The process of verifying what specific resources or actions a user has access to. Confirms 'what you can do'.",
+                example: "GET /api/admin/users\nHeaders: Authorization: Bearer token\n\nResponse: 403 Forbidden\n(User authenticated but not authorized)"
+            },
+            {
+                term: "JWT",
+                category: "Auth",
+                description: "JSON Web Token is a compact, URL-safe token format for securely transmitting information between parties as a JSON object.",
+                example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.\neyJzdWIiOiIxMjM0IiwibmFtZSI6IkpvaG4ifQ.\nSflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV\n\nDecoded:\n{\"sub\":\"1234\",\"name\":\"John\"}"
+            },
+            {
+                term: "OAuth 2.0",
+                category: "Auth",
+                description: "An authorization framework that enables applications to obtain limited access to user accounts on an HTTP service.",
+                example: "1. User clicks 'Login with Google'\n2. Redirected to Google login\n3. User authorizes app\n4. App receives access token\n5. App uses token to access user data"
+            },
+            {
+                term: "API Key",
+                category: "Auth",
+                description: "A unique identifier used to authenticate requests associated with your project for usage and billing purposes.",
+                example: "GET /api/data\nHeaders:\nX-API-Key: sk_live_1234567890abcdef\n\nOR\n\nGET /api/data?api_key=sk_live_1234567890"
+            },
+            {
+                term: "Bearer Token",
+                category: "Auth",
+                description: "A security token with the property that any party in possession of the token can use it. Commonly used in OAuth 2.0.",
+                example: "GET /api/protected\nHeaders:\nAuthorization: Bearer eyJhbGc...token...xyz"
+            },
+            {
+                term: "Basic Auth",
+                category: "Auth",
+                description: "A simple authentication scheme built into HTTP where credentials are sent as base64 encoded username:password.",
+                example: "GET /api/data\nAuthorization: Basic am9objpzZWNyZXQxMjM=\n\n// Decoded: john:secret123"
+            },
+            {
+                term: "Refresh Token",
+                category: "Auth",
+                description: "A long-lived token used to obtain new access tokens when they expire, without requiring user re-authentication.",
+                example: "POST /api/token/refresh\nBody: {\n  \"refresh_token\": \"xyz...\"\n}\nResponse: {\n  \"access_token\": \"new_token...\",\n  \"expires_in\": 3600\n}"
+            },
+            {
+                term: "CORS",
+                category: "HTTP",
+                description: "Cross-Origin Resource Sharing is a security feature that allows or restricts resources on a web page to be requested from another domain.",
+                example: "// Response headers\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: GET, POST\nAccess-Control-Allow-Headers: Content-Type"
+            },
+            {
+                term: "Rate Limiting",
+                category: "REST",
+                description: "A technique to control the amount of incoming requests to an API, protecting against abuse and ensuring fair usage.",
+                example: "Response Headers:\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 45\nX-RateLimit-Reset: 1640000000\n\n429 Too Many Requests"
+            },
+            // Additional HTTP Terms
+            {
+                term: "HTTPS",
+                category: "HTTP",
+                description: "HTTP Secure is an extension of HTTP that uses SSL/TLS encryption to secure data transmission between client and server.",
+                example: "https://api.example.com/users\n\nEncrypted communication:\n- Protects sensitive data\n- Verifies server identity\n- Prevents man-in-the-middle attacks"
+            },
+            {
+                term: "Content-Type",
+                category: "HTTP",
+                description: "HTTP header that indicates the media type of the resource or data being sent, telling the receiver how to parse the content.",
+                example: "Content-Type: application/json\nContent-Type: application/xml\nContent-Type: multipart/form-data\nContent-Type: text/html"
+            },
+            {
+                term: "Cache-Control",
+                category: "HTTP",
+                description: "HTTP header used to specify caching policies in both requests and responses, improving performance by reducing server load.",
+                example: "Cache-Control: no-cache\nCache-Control: max-age=3600\nCache-Control: public, max-age=86400\nCache-Control: private, no-store"
+            },
+            {
+                term: "Cookies",
+                category: "HTTP",
+                description: "Small pieces of data stored by the browser and sent with HTTP requests, commonly used for session management and tracking.",
+                example: "Set-Cookie: sessionId=abc123; HttpOnly; Secure\nSet-Cookie: user=john; Max-Age=3600; Path=/\n\nCookie: sessionId=abc123; user=john"
+            },
+            {
+                term: "ETag",
+                category: "HTTP",
+                description: "Entity Tag is a version identifier for a resource, used for cache validation and preventing simultaneous updates.",
+                example: "Response:\nETag: \"33a64df551425fcc55e4d42a148795d9f25f89d4\"\n\nNext Request:\nIf-None-Match: \"33a64df...\"\n\nResponse: 304 Not Modified"
+            },
+            {
+                term: "OPTIONS Method",
+                category: "HTTP",
+                description: "HTTP method used to describe communication options for the target resource, commonly used in CORS preflight requests.",
+                example: "OPTIONS /api/users\n\nResponse:\nAllow: GET, POST, PUT, DELETE\nAccess-Control-Allow-Methods: GET, POST"
+            },
+            {
+                term: "HEAD Method",
+                category: "HTTP",
+                description: "HTTP method identical to GET but returns only headers without the response body, useful for checking resource existence.",
+                example: "HEAD /api/users/123\n\nResponse: 200 OK\nContent-Length: 1234\nLast-Modified: Mon, 15 Jan 2024\n\n(no body returned)"
+            },
+            // Additional REST Terms
+            {
+                term: "HATEOAS",
+                category: "REST",
+                description: "Hypermedia As The Engine Of Application State - REST constraint where responses include links to related resources and possible actions.",
+                example: "{\n  \"id\": 123,\n  \"name\": \"Product\",\n  \"_links\": {\n    \"self\": \"/products/123\",\n    \"update\": \"/products/123\",\n    \"delete\": \"/products/123\",\n    \"reviews\": \"/products/123/reviews\"\n  }\n}"
+            },
+            {
+                term: "API Versioning",
+                category: "REST",
+                description: "Practice of managing changes to an API over time, allowing multiple versions to coexist for backward compatibility.",
+                example: "URL versioning:\n/api/v1/users\n/api/v2/users\n\nHeader versioning:\nAccept: application/vnd.api+json;version=2"
+            },
+            {
+                term: "RESTful",
+                category: "REST",
+                description: "An API that follows REST principles: stateless, client-server architecture, cacheable, uniform interface, and layered system.",
+                example: "RESTful API characteristics:\n✓ Uses HTTP methods correctly\n✓ Stateless requests\n✓ Resource-based URLs\n✓ Standard status codes\n✓ JSON/XML responses"
+            },
+            {
+                term: "Path Parameters",
+                category: "REST",
+                description: "Variables in the URL path used to identify specific resources, typically required parts of the endpoint.",
+                example: "GET /api/users/{userId}/posts/{postId}\nGET /api/users/123/posts/456\n\nuserId = 123\npostId = 456"
+            },
+            {
+                term: "Content Negotiation",
+                category: "REST",
+                description: "Mechanism that allows clients to request specific format of response data using Accept headers.",
+                example: "Request:\nAccept: application/json\n\nOR\n\nAccept: application/xml\n\nServer responds in requested format"
+            },
+            {
+                term: "Filtering",
+                category: "REST",
+                description: "Query parameters used to narrow down API results based on specific criteria or conditions.",
+                example: "GET /api/products?category=electronics&price_min=100&price_max=500&in_stock=true"
+            },
+            {
+                term: "Sorting",
+                category: "REST",
+                description: "Query parameters that specify the order of returned results, usually by field name and direction.",
+                example: "GET /api/users?sort=name,asc\nGET /api/products?sort=-price,created_at\n\n(-) prefix means descending"
+            },
+            // Additional JSON Terms
+            {
+                term: "JSON Array",
+                category: "JSON",
+                description: "An ordered list of values in JSON, enclosed in square brackets, which can contain any JSON data types.",
+                example: "[\n  \"apple\",\n  \"banana\",\n  \"cherry\"\n]\n\nOR mixed types:\n\n[1, \"text\", true, {\"key\": \"value\"}, null]"
+            },
+            {
+                term: "JSON Object",
+                category: "JSON",
+                description: "An unordered collection of key-value pairs enclosed in curly braces, where keys must be strings.",
+                example: "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"age\": 30,\n  \"isActive\": true,\n  \"hobbies\": [\"reading\", \"coding\"]\n}"
+            },
+            {
+                term: "JSON Data Types",
+                category: "JSON",
+                description: "JSON supports six data types: string, number, boolean, null, object, and array.",
+                example: "{\n  \"string\": \"hello\",\n  \"number\": 42,\n  \"float\": 3.14,\n  \"boolean\": true,\n  \"null\": null,\n  \"object\": {},\n  \"array\": []\n}"
+            },
+            {
+                term: "JSON.stringify Options",
+                category: "JSON",
+                description: "Additional parameters for JSON.stringify to control formatting, filtering, and spacing of output.",
+                example: "const obj = {name: \"John\", age: 30};\n\n// Pretty print with 2 spaces\nJSON.stringify(obj, null, 2);\n\n// Filter properties\nJSON.stringify(obj, ['name']);"
+            },
+            {
+                term: "JSONP",
+                category: "JSON",
+                description: "JSON with Padding - an older technique to bypass CORS by wrapping JSON in a callback function, mostly deprecated now.",
+                example: "// JSONP response\ncallbackFunction({\n  \"name\": \"John\",\n  \"age\": 30\n});\n\n// Now use CORS instead"
+            },
+            // Additional Webhook Terms
+            {
+                term: "Webhook URL",
+                category: "Webhooks",
+                description: "The endpoint URL that receives webhook POST requests when events occur in the source system.",
+                example: "Configure in service:\nhttps://yourdomain.com/webhooks/stripe\nhttps://yourdomain.com/webhooks/github\n\nMust be publicly accessible"
+            },
+            {
+                term: "Webhook Events",
+                category: "Webhooks",
+                description: "Specific triggers or actions that cause a webhook to fire, such as payments, user signups, or data changes.",
+                example: "Common events:\n- payment.succeeded\n- user.created\n- order.shipped\n- invoice.payment_failed\n- subscription.cancelled"
+            },
+            {
+                term: "Idempotency Key",
+                category: "Webhooks",
+                description: "A unique identifier sent with webhook to ensure duplicate events are processed only once.",
+                example: "{\n  \"event_id\": \"evt_1234567890\",\n  \"idempotency_key\": \"unique-key-123\",\n  \"type\": \"payment.success\"\n}\n\nStore key to prevent duplicate processing"
+            },
+            {
+                term: "Webhook vs Polling",
+                category: "Webhooks",
+                description: "Webhooks push data when events occur (real-time), while polling repeatedly requests data at intervals (less efficient).",
+                example: "Webhook (Real-time):\nEvent occurs → Instant notification\n\nPolling (Periodic):\nCheck every 5 min → Delays & wasted requests"
+            },
+            // Additional Auth Terms
+            {
+                term: "Access Token",
+                category: "Auth",
+                description: "A short-lived credential that grants access to protected resources. Used to authenticate API requests.",
+                example: "{\n  \"access_token\": \"eyJhbGc...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600\n}\n\nValid for 1 hour"
+            },
+            {
+                term: "Token Expiration",
+                category: "Auth",
+                description: "Security feature where tokens automatically become invalid after a set time period, requiring refresh or re-authentication.",
+                example: "Access token: expires in 1 hour\nRefresh token: expires in 30 days\n\nIf access expired: use refresh token\nIf refresh expired: login again"
+            },
+            {
+                term: "OAuth Scopes",
+                category: "Auth",
+                description: "Permissions that define what resources and actions an access token can perform, limiting access to only what's needed.",
+                example: "Requested scopes:\nread:user - Read user profile\nwrite:repo - Create repositories\ndelete:repo - Delete repositories\n\nToken only has granted scopes"
+            },
+            {
+                term: "Authorization Code Flow",
+                category: "Auth",
+                description: "OAuth 2.0 flow where user authorizes app, receives code, then app exchanges code for access token. Most secure for web apps.",
+                example: "1. Redirect to /authorize\n2. User logs in & approves\n3. Redirect back with code\n4. Exchange code for token\n5. Use token for API calls"
+            },
+            {
+                term: "Client Credentials",
+                category: "Auth",
+                description: "OAuth 2.0 flow for server-to-server authentication where client authenticates with client ID and secret.",
+                example: "POST /oauth/token\n{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"app_id\",\n  \"client_secret\": \"app_secret\"\n}\n\nFor machine-to-machine auth"
+            },
+            {
+                term: "Session Token",
+                category: "Auth",
+                description: "A token stored server-side that represents an authenticated user session, often stored in cookies.",
+                example: "Login:\nSet-Cookie: session_id=abc123xyz; HttpOnly\n\nSubsequent requests:\nCookie: session_id=abc123xyz\n\nServer validates session"
+            },
+            {
+                term: "Two-Factor Auth (2FA)",
+                category: "Auth",
+                description: "Security process requiring two different authentication factors: something you know (password) and something you have (phone).",
+                example: "1. Enter username/password\n2. Receive SMS code: 123456\n3. Enter code to verify\n4. Successfully authenticated\n\nOR use authenticator app"
+            },
+            {
+                term: "SSO (Single Sign-On)",
+                category: "Auth",
+                description: "Authentication scheme allowing users to log in once and access multiple related applications without re-authenticating.",
+                example: "Login to Google Account:\n✓ Access Gmail\n✓ Access Google Drive\n✓ Access YouTube\n\nOne login = Multiple services"
+            },
+            {
+                term: "API Gateway",
+                category: "REST",
+                description: "A server that acts as an entry point for API requests, handling routing, authentication, rate limiting, and other cross-cutting concerns.",
+                example: "Client → API Gateway → Microservices\n\nGateway handles:\n- Authentication\n- Rate limiting\n- Request routing\n- Response caching\n- Load balancing"
+            },
+            {
+                term: "Middleware",
+                category: "HTTP",
+                description: "Software that sits between client and server, intercepting requests/responses to perform operations like logging, auth, or data transformation.",
+                example: "app.use(authMiddleware);\napp.use(loggingMiddleware);\napp.use(corsMiddleware);\n\nRequest → Middleware Chain → Route Handler"
+            },
+            {
+                term: "WebSocket",
+                category: "HTTP",
+                description: "Protocol providing full-duplex communication channels over a single TCP connection, enabling real-time bidirectional data flow.",
+                example: "// Upgrade HTTP to WebSocket\nGET /chat HTTP/1.1\nUpgrade: websocket\nConnection: Upgrade\n\nReal-time: chat, live updates, gaming"
+            },
+            {
+                term: "GraphQL",
+                category: "REST",
+                description: "Query language and runtime for APIs that allows clients to request exactly the data they need in a single request.",
+                example: "query {\n  user(id: 123) {\n    name\n    email\n    posts {\n      title\n    }\n  }\n}\n\nAlternative to REST"
+            },
+            {
+                term: "Base64 Encoding",
+                category: "HTTP",
+                description: "Encoding scheme that converts binary data to ASCII text format, commonly used for transmitting data in HTTP headers.",
+                example: "Original: john:password123\n\nBase64: am9objpwYXNzd29yZDEyMw==\n\nUsed in Basic Auth header"
+            },
+            {
+                term: "Request Body",
+                category: "HTTP",
+                description: "The data sent by the client to the server in HTTP methods like POST, PUT, and PATCH.",
+                example: "POST /api/users\nContent-Type: application/json\n\n{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"age\": 25\n}"
+            },
+            {
+                term: "Response Body",
+                category: "HTTP",
+                description: "The data returned by the server in response to a client's request, containing the requested resource or operation result.",
+                example: "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  \"id\": 123,\n  \"username\": \"john_doe\",\n  \"created_at\": \"2024-01-15\"\n}"
+            },
+            {
+                term: "API Documentation",
+                category: "REST",
+                description: "Comprehensive guide describing API endpoints, parameters, request/response formats, and authentication methods.",
+                example: "Common tools:\n- Swagger/OpenAPI\n- Postman Collections\n- API Blueprint\n- ReadMe\n\nDescribes all endpoints & usage"
+            },
+            {
+                term: "Postman",
+                category: "REST",
+                description: "Popular API development tool for testing, documenting, and sharing APIs through a user-friendly interface.",
+                example: "Features:\n- Test API endpoints\n- Save requests\n- Create collections\n- Generate code\n- Mock servers\n- Automated testing"
+            },
+            {
+                term: "cURL",
+                category: "HTTP",
+                description: "Command-line tool for making HTTP requests, widely used for testing APIs and debugging.",
+                example: "curl -X POST https://api.example.com/users \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer token\" \\\n  -d '{\"name\":\"John\"}'"
+            },
+            {
+                term: "Encryption",
+                category: "Auth",
+                description: "Process of encoding data so only authorized parties can read it, essential for protecting sensitive information in transit and at rest.",
+                example: "Types:\n- Symmetric (AES): Same key encrypt/decrypt\n- Asymmetric (RSA): Public/private key pair\n\nHTTPS uses TLS encryption"
+            },
+            {
+                term: "Hash Function",
+                category: "Auth",
+                description: "One-way function that converts input data into a fixed-size string (hash), commonly used for password storage.",
+                example: "Password: \"myPassword123\"\n\nSHA-256 hash:\n\"ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f\"\n\nCannot reverse to original"
+            },
+            {
+                term: "Salt",
+                category: "Auth",
+                description: "Random data added to passwords before hashing to protect against rainbow table attacks and ensure unique hashes.",
+                example: "Password: \"password123\"\nSalt: \"x8$aB2pQ\"\n\nHash(password123 + x8$aB2pQ)\n= unique hash\n\nSame password + different salt = different hash"
+            },
+            {
+                term: "CSRF Token",
+                category: "Auth",
+                description: "Cross-Site Request Forgery token - a random value that validates requests come from legitimate sources, preventing unauthorized actions.",
+                example: "Login generates token:\n<input type=\"hidden\" name=\"csrf\" value=\"abc123\">\n\nPOST /transfer\ncsrf=abc123\n\nServer validates token matches session"
+            },
+            {
+                term: "API Key Rotation",
+                category: "Auth",
+                description: "Security practice of periodically changing API keys to limit exposure if a key is compromised.",
+                example: "1. Generate new key\n2. Update applications\n3. Grace period: both keys work\n4. Revoke old key\n\nBest practice: rotate every 90 days"
+            },
+            {
+                term: "Error Handling",
+                category: "REST",
+                description: "Standardized way of communicating errors in API responses, including status codes and descriptive error messages.",
+                example: "{\n  \"error\": {\n    \"code\": \"INVALID_INPUT\",\n    \"message\": \"Email format is invalid\",\n    \"field\": \"email\",\n    \"status\": 400\n  }\n}"
+            },
+            {
+                term: "Timeout",
+                category: "HTTP",
+                description: "Maximum time limit for a request to complete before being automatically terminated, preventing indefinite waiting.",
+                example: "fetch('https://api.example.com', {\n  method: 'GET',\n  timeout: 5000 // 5 seconds\n})\n\nIf > 5s: Request timeout error"
+            },
+            {
+                term: "Callback URL",
+                category: "Webhooks",
+                description: "URL provided to external services where they should send responses or notifications after processing a request.",
+                example: "OAuth callback:\nhttps://myapp.com/auth/callback\n\nPayment webhook:\nhttps://myapp.com/webhooks/payment\n\nRedirect after external process"
+            },
+            // More HTTP Terms
+            {
+                term: "User-Agent",
+                category: "HTTP",
+                description: "HTTP header that identifies the client software making the request, including browser type, version, and operating system.",
+                example: "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\n\nUser-Agent: MyApp/1.0 (iOS 15.0)\n\nServers use this for analytics & compatibility"
+            },
+            {
+                term: "Referer Header",
+                category: "HTTP",
+                description: "HTTP header indicating the URL of the page that linked to the current request, used for analytics and security.",
+                example: "Referer: https://google.com/search?q=api\n\nShows where user came from\n\nNote: Intentionally misspelled in HTTP spec"
+            },
+            {
+                term: "Accept-Encoding",
+                category: "HTTP",
+                description: "Request header that tells the server which compression algorithms the client can handle (gzip, deflate, br).",
+                example: "Accept-Encoding: gzip, deflate, br\n\nServer responds:\nContent-Encoding: gzip\n\nReduces data transfer size"
+            },
+            {
+                term: "Keep-Alive",
+                category: "HTTP",
+                description: "HTTP feature that allows multiple requests/responses over a single TCP connection, improving performance.",
+                example: "Connection: keep-alive\nKeep-Alive: timeout=5, max=100\n\nReuses connection for multiple requests\nReduces latency"
+            },
+            {
+                term: "HTTP/2",
+                category: "HTTP",
+                description: "Major revision of HTTP protocol with multiplexing, header compression, and server push for better performance.",
+                example: "Features:\n- Multiple requests over one connection\n- Header compression (HPACK)\n- Server push\n- Binary protocol\n- Faster than HTTP/1.1"
+            },
+            {
+                term: "HTTP/3",
+                category: "HTTP",
+                description: "Latest HTTP version using QUIC protocol over UDP instead of TCP, offering faster connections and better performance.",
+                example: "Benefits:\n- Faster connection setup\n- Better on poor networks\n- No head-of-line blocking\n- Based on UDP + QUIC\n- Used by Google, Cloudflare"
+            },
+            {
+                term: "Content-Length",
+                category: "HTTP",
+                description: "HTTP header indicating the size of the request or response body in bytes.",
+                example: "Content-Length: 1234\n\nTells receiver how much data to expect\n\nRequired for some HTTP methods"
+            },
+            {
+                term: "Transfer-Encoding",
+                category: "HTTP",
+                description: "Header specifying the encoding transformation applied to the message body, commonly 'chunked' for streaming.",
+                example: "Transfer-Encoding: chunked\n\nData sent in chunks:\n5\nHello\n6\n World\n0\n\nUseful for streaming responses"
+            },
+            {
+                term: "Range Requests",
+                category: "HTTP",
+                description: "HTTP feature allowing clients to request specific byte ranges of a resource, enabling resumable downloads and streaming.",
+                example: "Request:\nRange: bytes=0-1023\n\nResponse:\n206 Partial Content\nContent-Range: bytes 0-1023/5000\n\nUsed for video streaming, large files"
+            },
+            {
+                term: "301 vs 302",
+                category: "HTTP",
+                description: "301 is permanent redirect (cached by browsers), 302 is temporary redirect (not cached). Important for SEO.",
+                example: "301 Moved Permanently:\nLocation: https://newsite.com\n(Update bookmarks, SEO preserved)\n\n302 Found:\nLocation: https://temp-location.com\n(Temporary, check original later)"
+            },
+            {
+                term: "304 Not Modified",
+                category: "HTTP",
+                description: "Status code indicating cached resource is still valid, saving bandwidth by not re-sending unchanged data.",
+                example: "Request:\nIf-None-Match: \"abc123\"\n\nResponse:\n304 Not Modified\n(Use cached version)\n\nNo body sent, saves bandwidth"
+            },
+            {
+                term: "400 Bad Request",
+                category: "HTTP",
+                description: "Client error status indicating the server cannot process the request due to malformed syntax or invalid data.",
+                example: "Common causes:\n- Invalid JSON syntax\n- Missing required fields\n- Wrong data types\n- Malformed URL\n\nClient should fix request"
+            },
+            {
+                term: "401 vs 403",
+                category: "HTTP",
+                description: "401 means authentication required (who are you?). 403 means authenticated but not authorized (you can't do that).",
+                example: "401 Unauthorized:\nWWW-Authenticate: Bearer\n(Login required)\n\n403 Forbidden:\n(Logged in but insufficient permissions)"
+            },
+            {
+                term: "429 Too Many Requests",
+                category: "HTTP",
+                description: "Status code indicating the client has sent too many requests in a given time period (rate limiting).",
+                example: "429 Too Many Requests\nRetry-After: 3600\nX-RateLimit-Reset: 1640000000\n\nWait before retrying"
+            },
+            {
+                term: "500 Internal Server Error",
+                category: "HTTP",
+                description: "Generic server error status indicating something went wrong on the server side.",
+                example: "500 Internal Server Error\n\nCauses:\n- Unhandled exception\n- Database connection failed\n- Server misconfiguration\n\nClient cannot fix this"
+            },
+            {
+                term: "502 Bad Gateway",
+                category: "HTTP",
+                description: "Server acting as gateway received invalid response from upstream server.",
+                example: "502 Bad Gateway\n\nCommon scenarios:\n- API server is down\n- Timeout from backend\n- Proxy misconfiguration\n- Server overloaded"
+            },
+            {
+                term: "503 Service Unavailable",
+                category: "HTTP",
+                description: "Server temporarily unable to handle request, usually due to maintenance or overload.",
+                example: "503 Service Unavailable\nRetry-After: 120\n\nTemporary condition:\n- Server maintenance\n- Temporarily overloaded\n- Try again later"
+            },
+            {
+                term: "504 Gateway Timeout",
+                category: "HTTP",
+                description: "Server acting as gateway didn't receive timely response from upstream server.",
+                example: "504 Gateway Timeout\n\nCauses:\n- Backend took too long\n- Network issues\n- Slow database queries\n- Upstream server not responding"
+            },
+            // More REST Terms
+            {
+                term: "Hypermedia",
+                category: "REST",
+                description: "Links and actions embedded in API responses that guide clients on available operations, core concept of REST.",
+                example: "{\n  \"order_id\": 123,\n  \"status\": \"pending\",\n  \"actions\": {\n    \"cancel\": \"/orders/123/cancel\",\n    \"pay\": \"/orders/123/payment\"\n  }\n}"
+            },
+            {
+                term: "API Rate Limiting Strategies",
+                category: "REST",
+                description: "Different approaches to limit API usage: fixed window, sliding window, token bucket, or leaky bucket algorithms.",
+                example: "Fixed Window: 100 req/hour\nSliding Window: Smooth limit\nToken Bucket: Burst allowed\nLeaky Bucket: Constant rate\n\nEach has trade-offs"
+            },
+            {
+                term: "Bulk Operations",
+                category: "REST",
+                description: "API endpoints that handle multiple resources in a single request, improving efficiency for batch operations.",
+                example: "POST /api/users/bulk\n{\n  \"users\": [\n    {\"name\": \"John\"},\n    {\"name\": \"Jane\"},\n    {\"name\": \"Bob\"}\n  ]\n}\n\nCreates multiple users at once"
+            },
+            {
+                term: "Partial Response",
+                category: "REST",
+                description: "Allowing clients to specify which fields to return, reducing payload size and improving performance.",
+                example: "GET /api/users/123?fields=name,email\n\nResponse:\n{\n  \"name\": \"John\",\n  \"email\": \"john@example.com\"\n}\n\nOmits other fields"
+            },
+            {
+                term: "API Throttling",
+                category: "REST",
+                description: "Deliberately slowing down API responses when limits are approached, different from hard rate limiting.",
+                example: "Request 1-50: Fast response\nRequest 51-90: Slight delay\nRequest 91-100: Slower\nRequest 101+: 429 Error\n\nGraceful degradation"
+            },
+            {
+                term: "API Deprecation",
+                category: "REST",
+                description: "Process of phasing out old API versions or endpoints, with proper notice and migration path for clients.",
+                example: "Headers:\nDeprecation: true\nSunset: Sat, 31 Dec 2024 23:59:59 GMT\n\nGives clients time to migrate"
+            },
+            {
+                term: "Link Header",
+                category: "REST",
+                description: "HTTP header providing pagination links (next, prev, first, last) for navigating through large result sets.",
+                example: "Link: <https://api.example.com/users?page=3>; rel=\"next\",\n      <https://api.example.com/users?page=1>; rel=\"first\",\n      <https://api.example.com/users?page=10>; rel=\"last\""
+            },
+            {
+                term: "Soft Delete",
+                category: "REST",
+                description: "Marking resources as deleted without actually removing them from database, allowing recovery and audit trails.",
+                example: "DELETE /api/users/123\n\nDatabase:\ndeleted_at: 2024-01-15\nstatus: 'deleted'\n\nStill in DB but hidden\nCan be restored"
+            },
+            {
+                term: "API Mocking",
+                category: "REST",
+                description: "Creating fake API responses for testing and development before the actual API is ready.",
+                example: "Mock Server:\nGET /api/users → Returns fake data\n\nTools: Postman, Mockoon, JSON Server\n\nDevelop frontend before backend ready"
+            },
+            {
+                term: "OpenAPI Specification",
+                category: "REST",
+                description: "Standard format (formerly Swagger) for describing RESTful APIs in machine-readable YAML or JSON format.",
+                example: "openapi: 3.0.0\ninfo:\n  title: My API\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      summary: List users\n      responses:\n        '200':\n          description: Success"
+            },
+            {
+                term: "API Contract",
+                category: "REST",
+                description: "Agreement between API provider and consumer defining expected request/response formats, behavior, and guarantees.",
+                example: "Contract defines:\n- Endpoint URLs\n- Request/response schemas\n- Status codes\n- Authentication\n- Rate limits\n\nBreaking = version bump"
+            },
+            // More JSON Terms
+            {
+                term: "JSON Lines (JSONL)",
+                category: "JSON",
+                description: "Text format with one JSON object per line, useful for streaming and processing large datasets.",
+                example: "{\"id\":1,\"name\":\"John\"}\n{\"id\":2,\"name\":\"Jane\"}\n{\"id\":3,\"name\":\"Bob\"}\n\nEach line is valid JSON\nEasy to stream/process"
+            },
+            {
+                term: "JSON Merge Patch",
+                category: "JSON",
+                description: "Standard format (RFC 7396) for describing changes to JSON documents, commonly used in PATCH requests.",
+                example: "Original:\n{\"name\":\"John\",\"age\":30}\n\nPatch:\n{\"age\":31,\"city\":\"NYC\"}\n\nResult:\n{\"name\":\"John\",\"age\":31,\"city\":\"NYC\"}"
+            },
+            {
+                term: "JSON Pointer",
+                category: "JSON",
+                description: "Syntax for identifying specific values within JSON documents using path notation (RFC 6901).",
+                example: "Document:\n{\"users\":[{\"name\":\"John\"}]}\n\nPointer:\n/users/0/name → \"John\"\n\nUsed in JSON Patch operations"
+            },
+            {
+                term: "JSON-RPC",
+                category: "JSON",
+                description: "Remote procedure call protocol using JSON, allowing clients to invoke server methods with parameters.",
+                example: "Request:\n{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"subtract\",\n  \"params\": [42, 23],\n  \"id\": 1\n}\n\nResponse:\n{\"jsonrpc\":\"2.0\",\"result\":19,\"id\":1}"
+            },
+            {
+                term: "JSON Serialization",
+                category: "JSON",
+                description: "Process of converting objects from programming language into JSON string format for transmission or storage.",
+                example: "Python:\nimport json\ndata = {'name': 'John', 'age': 30}\njson_str = json.dumps(data)\n\nJavaScript:\nJSON.stringify(data)"
+            },
+            {
+                term: "JSON Deserialization",
+                category: "JSON",
+                description: "Process of converting JSON string back into programming language objects for manipulation.",
+                example: "Python:\nimport json\nobj = json.loads(json_string)\n\nJavaScript:\nconst obj = JSON.parse(jsonString)"
+            },
+            // More Webhook Terms
+            {
+                term: "Webhook Verification",
+                category: "Webhooks",
+                description: "Process of confirming webhook endpoint is valid and accessible, often done during setup with verification token.",
+                example: "Setup:\nPOST /webhook\nX-Verify-Token: secret123\n\nRespond:\n200 OK {\"verified\": true}\n\nProves endpoint ownership"
+            },
+            {
+                term: "Webhook Delivery Status",
+                category: "Webhooks",
+                description: "Tracking system showing whether webhooks were successfully delivered, failed, or are pending retry.",
+                example: "Dashboard shows:\n✓ Delivered (200 OK)\n⚠ Pending Retry (timeout)\n✗ Failed (404)\n\nHelps debug integration issues"
+            },
+            {
+                term: "Webhook Timeout",
+                category: "Webhooks",
+                description: "Maximum time webhook sender waits for response before considering delivery failed and triggering retry.",
+                example: "Webhook fires → Wait 30 seconds\n\nNo response → Mark as failed\nRetry later\n\nYour endpoint must respond quickly"
+            },
+            {
+                term: "Webhook Replay",
+                category: "Webhooks",
+                description: "Feature allowing manual re-sending of past webhook events, useful for debugging or recovering from failures.",
+                example: "Dashboard action:\n\"Replay webhook evt_123\"\n\nResends same event\nUseful for testing & recovery"
+            },
+            // More Auth Terms
+            {
+                term: "PKCE",
+                category: "Auth",
+                description: "Proof Key for Code Exchange - OAuth extension for mobile/SPA apps, protecting authorization code from interception.",
+                example: "1. Generate code_verifier (random)\n2. Create code_challenge (hash)\n3. Send challenge in auth request\n4. Send verifier when exchanging code\n\nPrevents code interception"
+            },
+            {
+                term: "Token Introspection",
+                category: "Auth",
+                description: "Process of validating access tokens and retrieving metadata about them, checking if still valid and active.",
+                example: "POST /oauth/introspect\ntoken=abc123\n\nResponse:\n{\n  \"active\": true,\n  \"scope\": \"read write\",\n  \"exp\": 1640000000\n}"
+            },
+            {
+                term: "Token Revocation",
+                category: "Auth",
+                description: "Manually invalidating tokens before their expiration time, useful for logout or security incidents.",
+                example: "POST /oauth/revoke\n{\n  \"token\": \"abc123\",\n  \"token_type_hint\": \"access_token\"\n}\n\nImmediately invalidates token"
+            },
+            {
+                term: "Password Hashing Algorithms",
+                category: "Auth",
+                description: "Specialized functions designed for password storage: bcrypt, scrypt, Argon2 - intentionally slow to prevent brute force.",
+                example: "Good (slow):\n- bcrypt\n- scrypt  \n- Argon2\n\nBad (fast):\n- MD5\n- SHA1\n\nSlower = More secure for passwords"
+            },
+            {
+                term: "API Secret Management",
+                category: "Auth",
+                description: "Practices for securely storing and accessing API keys and secrets, never hardcoding in source code.",
+                example: "✓ Environment variables\n✓ Secrets manager (AWS, Azure)\n✓ .env files (not committed)\n✗ Hardcoded in code\n✗ Committed to Git"
+            },
+            {
+                term: "Mutual TLS (mTLS)",
+                category: "Auth",
+                description: "Authentication where both client and server present certificates to verify each other's identity.",
+                example: "Traditional TLS:\nClient verifies server\n\nmTLS:\nClient verifies server\nServer verifies client\n\nHigh security for APIs"
+            },
+            {
+                term: "Password Reset Flow",
+                category: "Auth",
+                description: "Secure process for allowing users to reset forgotten passwords using email verification and temporary tokens.",
+                example: "1. User requests reset\n2. Email sent with token\n3. User clicks link\n4. Token validated (time-limited)\n5. New password set\n6. Token invalidated"
+            },
+            {
+                term: "Account Lockout",
+                category: "Auth",
+                description: "Security mechanism that temporarily disables accounts after multiple failed login attempts to prevent brute force attacks.",
+                example: "Failed attempts:\n1, 2, 3, 4, 5...\n\nAfter 5 failures:\nAccount locked 30 minutes\n\nPrevents password guessing"
+            },
+            {
+                term: "Remember Me",
+                category: "Auth",
+                description: "Feature allowing users to stay logged in across browser sessions using long-lived tokens stored in cookies.",
+                example: "Set-Cookie: remember_token=xyz; \n  Max-Age=2592000; \n  HttpOnly; \n  Secure\n\nValid for 30 days\nAuto-login next visit"
+            },
+            {
+                term: "Federated Identity",
+                category: "Auth",
+                description: "Authentication system where identity is managed by external providers (Google, Facebook, etc.) rather than locally.",
+                example: "\"Login with Google\"\n\"Login with GitHub\"\n\"Login with Facebook\"\n\nUser identity verified by external provider"
+            },
+            {
+                term: "SAML",
+                category: "Auth",
+                description: "Security Assertion Markup Language - XML-based standard for exchanging authentication data, common in enterprise SSO.",
+                example: "User → Service Provider → Identity Provider\n\nIdentity Provider validates\nReturns SAML assertion\n\nEnterprise SSO standard"
+            }
+        ];
+
+        const cardsContainer = document.getElementById('cardsContainer');
+        const searchBox = document.getElementById('searchBox');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const noResults = document.getElementById('noResults');
+
+        let currentFilter = 'all';
+
+        function renderCards(items) {
+            cardsContainer.innerHTML = '';
+            
+            if (items.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${item.term}</div>
+                        <div class="card-category">${item.category}</div>
+                    </div>
+                    <div class="card-description">${item.description}</div>
+                    <div class="card-example">${item.example}</div>
+                    <div class="expand-indicator">Click to see example ↓</div>
+                `;
+
+                card.addEventListener('click', () => {
+                    card.classList.toggle('expanded');
+                    const indicator = card.querySelector('.expand-indicator');
+                    indicator.textContent = card.classList.contains('expanded') 
+                        ? 'Click to hide example ↑' 
+                        : 'Click to see example ↓';
+                });
+
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        function filterAndSearch() {
+            let filtered = dictionary;
+
+            // Apply category filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(item => item.category === currentFilter);
+            }
+
+            // Apply search
+            const searchTerm = searchBox.value.toLowerCase();
+            if (searchTerm) {
+                filtered = filtered.filter(item => 
+                    item.term.toLowerCase().includes(searchTerm) ||
+                    item.description.toLowerCase().includes(searchTerm) ||
+                    item.example.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderCards(filtered);
+        }
+
+        searchBox.addEventListener('input', filterAndSearch);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.category;
+                filterAndSearch();
+            });
+        });
+
+        // Initial render
+        renderCards(dictionary);
+    </script>
+</body>
+</html>
